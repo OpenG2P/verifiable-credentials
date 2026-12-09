@@ -69,6 +69,32 @@ spec:
             port:
               number: {{ $backendPort }}
     {{- end }}
+    {{- /*
+      Wallet discovery (OpenID4VCI). Certify's credential_issuer and
+      authorization server are the bare https://<host>, so a wallet that scans a
+      credential offer fetches https://<host>/.well-known/openid-credential-issuer
+      and https://<host>/.well-known/oauth-authorization-server. Certify serves
+      both only under its servlet path; without these rewrites the wallet gets a
+      404 and cannot redeem the offer. The query string (e.g. ?version=) is kept.
+    */}}
+    {{- range list "openid-credential-issuer" "oauth-authorization-server" }}
+    - name: certify-{{ . }}
+      match:
+        - uri:
+            exact: /.well-known/{{ . }}
+      rewrite:
+        uri: /v1/certify/.well-known/{{ . }}
+      headers:
+        request:
+          set:
+            x-forwarded-host: {{ $host | quote }}
+            x-forwarded-proto: https
+      route:
+        - destination:
+            host: {{ $backendName }}
+            port:
+              number: {{ $backendPort }}
+    {{- end }}
     - name: certify
       match:
         - uri:

@@ -281,7 +281,8 @@ certify:
   containerPort: 8090
 
 # ---------------------------------------------------------------------------
-# Istio routing — one VirtualService, one route: /v1/certify → Certify service.
+# Istio routing — one VirtualService: /v1/certify → Certify service, plus the
+# root /.well-known paths for did:web, the QR key (JWKS) and wallet discovery.
 # ---------------------------------------------------------------------------
 istio:
   virtualservice:
